@@ -1,4 +1,6 @@
 #include "include/raylib.h"
+#define SEC 1000000
+#include <unistd.h>
 #include <stdio.h>
 
 #define ABS(x) (x) > 0 ? x : -x
@@ -40,20 +42,35 @@ struct Position get_centre
 }
 void draw_graph
     (const int sW, const int sH,
-     struct Position origin)
+     struct Position origin,
+     const int minx, const int maxx,
+     const int miny, const int maxy) 
 {
+    // girth of the lines making up the axises
     const int girth = 4;
-    //printf("ratiox : %f\n", ratiox);
-    //printf("centre is x : %d, y %d\n", centre.x, centre.y);
-    DrawRectangle(origin.x - girth / 2, 0, girth, sH, BLACK);
+    // length of the ticks along the axises
+    const int ticklen = 20;
+    // x axis
     DrawRectangle(0, origin.y - girth / 2, sW, girth, BLACK);
+    // y axis
+    DrawRectangle(origin.x - girth / 2, 0, girth, sH, BLACK);
      
+    // draw ticks along the x axis
+    for (int i = 0; i < sW; i += sW / 10)
+    {
+        DrawRectangle(i, origin.y - ticklen / 2, girth, ticklen, BLACK);
+    }
+    // draw ticks along the y axis
+    for (int i = 0; i < sH; i += sH / 10)
+    {
+        DrawRectangle(origin.x - ticklen / 2, i, ticklen, girth, BLACK);
+    }
 }
 int main(void)
 {
     // Initialization
     const int monitor = GetCurrentMonitor();
-    InitWindow(800, 600, "raylib [core] example - basic window");
+    InitWindow(800, 600, "Plotter");
     //SetWindowSize(sWidth, sHeight);
     ToggleFullscreen();
     const int sWidth  = GetMonitorWidth(monitor);
@@ -87,7 +104,7 @@ int main(void)
 //            }
 //            DrawRectangle(posx, posy, w, h, RED);
 
-        draw_graph(sWidth, sHeight, origin);
+        draw_graph(sWidth, sHeight, origin, -7, 10, -4, 10);
 
         EndDrawing();
     }
