@@ -56,12 +56,24 @@ void draw_graph
     DrawRectangle(origin.x - girth / 2, 0, girth, sH, BLACK);
      
     // draw ticks along the x axis
-    for (int i = 0; i < sW; i += sW / 10)
+    // origin to right side
+    for (int i = origin.x - girth / 2; i < sW; i += sW / 10)
+    {
+        DrawRectangle(i, origin.y - ticklen / 2, girth, ticklen, BLACK);
+    }
+    // origin to left side
+    for (int i = origin.x - girth / 2; i > 0; i -= sW / 10)
     {
         DrawRectangle(i, origin.y - ticklen / 2, girth, ticklen, BLACK);
     }
     // draw ticks along the y axis
-    for (int i = 0; i < sH; i += sH / 10)
+    // origin down
+    for (int i = origin.y - girth / 2; i < sH; i += sH / 10)
+    {
+        DrawRectangle(origin.x - ticklen / 2, i, ticklen, girth, BLACK);
+    }
+    // origin up
+    for (int i = origin.y - girth / 2; i > 0; i -= sH / 10)
     {
         DrawRectangle(origin.x - ticklen / 2, i, ticklen, girth, BLACK);
     }
