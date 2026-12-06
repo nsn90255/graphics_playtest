@@ -1,20 +1,53 @@
 #include "include/raylib.h"
 #include <stdio.h>
 
+#define ABS(x) (x) > 0 ? x : -x
 //------------------------------------------------------------------------------------
 // Program main entry point
 //------------------------------------------------------------------------------------
-void decrease_posy(int *posy) {
+struct Position
+{
+    int x;
+    int y;
+    int z;
+};
+void decrease_posy(int *posy)
+{
     (*posy - 10 < 0) ? (*posy = 0) : (*posy -= 10);
 }
-void increase_posy(int *posy, int sHeight) {
+void increase_posy(int *posy, int sHeight)
+{
     (*posy + 10 > sHeight) ? (*posy = sHeight) : (*posy += 10);
 }
-void decrease_posx(int *posx) {
+void decrease_posx(int *posx)
+{
     (*posx - 10 < 0) ? (*posx = 0) : (*posx -= 10);
 }
-void increase_posx(int *posx, int sWidth) {
+void increase_posx(int *posx, int sWidth)
+{
     (*posx + 10 > sWidth) ? (*posx = sWidth) : (*posx += 10);
+}
+struct Position get_centre
+    (const int sW, const int sH,
+     const int minx, const int maxx,
+     const int miny, const int maxy) 
+{
+    const double ratiox = (double)ABS(minx) / (double)(ABS(minx) + maxx);
+    const double ratioy = (double)ABS(miny) / (double)(ABS(miny) + maxy);
+    // 1.0 - ratioy since the top of the screen is 0 and the bottom is sH
+    struct Position centre = {sW * ratiox, sH * (1.0 - ratioy), 0};
+    return centre;
+}
+void draw_graph
+    (const int sW, const int sH,
+     struct Position origin)
+{
+    const int girth = 4;
+    //printf("ratiox : %f\n", ratiox);
+    //printf("centre is x : %d, y %d\n", centre.x, centre.y);
+    DrawRectangle(origin.x - girth / 2, 0, girth, sH, BLACK);
+    DrawRectangle(0, origin.y - girth / 2, sW, girth, BLACK);
+     
 }
 int main(void)
 {
@@ -28,34 +61,33 @@ int main(void)
     printf("monitor : %d\nsw : %d\nsh : %d\n", monitor, sWidth, sHeight);
 
     SetTargetFPS(60);
-    bool draw_sex = false;
-    int posx = 200;
-    int posy = 200;
-    const int w = 30;
-    const int h = 30;
+    const struct Position default_centre = get_centre(sWidth, sHeight, -7, 10, -4, 10);
+    struct Position origin = default_centre;
 
     // Main game loop
     while (!WindowShouldClose())    // Detect window close button or ESC key
     {
         // logic
         
-        if (IsKeyDown(KEY_Q)) draw_sex = true;
         // cube position
-        if (IsKeyDown(KEY_W)) decrease_posy(&posy);
-        if (IsKeyDown(KEY_S)) increase_posy(&posy, sHeight);
-        if (IsKeyDown(KEY_A)) decrease_posx(&posx);
-        if (IsKeyDown(KEY_D)) increase_posx(&posx, sWidth);
+        if (IsKeyDown(KEY_R)) origin = default_centre;
+        if (IsKeyDown(KEY_W)) decrease_posy(&origin.y);
+        if (IsKeyDown(KEY_S)) increase_posy(&origin.y, sHeight);
+        if (IsKeyDown(KEY_A)) decrease_posx(&origin.x);
+        if (IsKeyDown(KEY_D)) increase_posx(&origin.x, sWidth);
 
         // Draw
         BeginDrawing();
 
             ClearBackground(RAYWHITE);
 
-            DrawText("hello", sWidth / 2 - 200, sHeight / 2, 20, LIGHTGRAY);
-            if (draw_sex) {
-                DrawText("sex gaming!", sWidth / 2 - 200, sHeight / 2 + 100, 20, RED);
-            }
-            DrawRectangle(posx, posy, w, h, RED);
+            DrawText("Press 'R' to reset origin", 0, 0, 20, BLACK);
+//            if (meow) {
+//                DrawText("meow :3", sWidth / 2 - 200, sHeight / 2 + 100, 20, RED);
+//            }
+//            DrawRectangle(posx, posy, w, h, RED);
+
+        draw_graph(sWidth, sHeight, origin);
 
         EndDrawing();
     }
