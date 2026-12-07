@@ -57,25 +57,35 @@ void draw_graph
      
     // draw ticks along the x axis
     // origin to right side
-    for (int i = origin.x - girth / 2; i < sW; i += sW / 10)
+    int j = 0;
+    for (int i = origin.x - girth / 2; i < sW; i += sW / 10, j++)
     {
         DrawRectangle(i, origin.y - ticklen / 2, girth, ticklen, BLACK);
+        DrawText(TextFormat("%d", j), i, origin.y-ticklen/2 + 20, 20, BLACK);
     }
     // origin to left side
-    for (int i = origin.x - girth / 2; i > 0; i -= sW / 10)
+    j = 0;
+    for (int i = origin.x - girth / 2; i > 0; i -= sW / 10, j--)
     {
         DrawRectangle(i, origin.y - ticklen / 2, girth, ticklen, BLACK);
+        DrawText(TextFormat("%d", j), i, origin.y-ticklen/2 + 20, 20, BLACK);
     }
     // draw ticks along the y axis
     // origin down
-    for (int i = origin.y - girth / 2; i < sH; i += sH / 10)
+    j = 0;
+    for (int i = origin.y - girth / 2; i < sH; i += sH / 10, j--)
     {
         DrawRectangle(origin.x - ticklen / 2, i, ticklen, girth, BLACK);
+        if (j != 0)
+            DrawText(TextFormat("%d", j), origin.x - ticklen / 2 - 20, i, 20, BLACK);
     }
     // origin up
-    for (int i = origin.y - girth / 2; i > 0; i -= sH / 10)
+    j = 0;
+    for (int i = origin.y - girth / 2; i > 0; i -= sH / 10, j++)
     {
         DrawRectangle(origin.x - ticklen / 2, i, ticklen, girth, BLACK);
+        if (j != 0)
+            DrawText(TextFormat("%d", j), origin.x - ticklen / 2 - 20, i, 20, BLACK);
     }
 }
 int main(void)
